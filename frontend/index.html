@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Share LAN</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            boxShadow: {
+              glow: "0 0 0 1px rgba(255,255,255,0.06), 0 18px 40px rgba(0,0,0,0.45)",
+            },
+            keyframes: {
+              pulseSoft: {
+                "0%, 100%": { opacity: "0.5", transform: "scale(1)" },
+                "50%": { opacity: "1", transform: "scale(1.08)" },
+              },
+              floaty: {
+                "0%, 100%": { transform: "translateY(0px)" },
+                "50%": { transform: "translateY(-6px)" },
+              },
+            },
+            animation: {
+              pulseSoft: "pulseSoft 1.6s ease-in-out infinite",
+              floaty: "floaty 4s ease-in-out infinite",
+            },
+          },
+        },
+      };
+    </script>
+  </head>
+  <body class="min-h-screen overflow-x-hidden bg-slate-950 text-slate-100 transition-colors duration-300">
+    <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+      <div id="bgBlobA" class="absolute -left-24 -top-16 h-72 w-72 rounded-full bg-orange-500/20 blur-3xl animate-floaty"></div>
+      <div id="bgBlobB" class="absolute -right-20 top-20 h-72 w-72 rounded-full bg-cyan-400/20 blur-3xl animate-floaty"></div>
+    </div>
+
+    <div class="mx-auto max-w-6xl px-3 py-4 sm:px-4 md:px-8 md:py-8">
+      <header class="mb-4 flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/[0.05] p-3 shadow-glow backdrop-blur sm:mb-6 sm:p-4 md:flex-row md:items-center md:justify-between">
+        <div class="min-w-0">
+          <h1 class="text-xl font-semibold tracking-tight sm:text-2xl md:text-4xl">
+            Share <span class="text-orange-400">LAN</span>
+          </h1>
+          <p class="text-xs text-slate-400 sm:text-sm">Fast local transfer between your phone and PC</p>
+        </div>
+        <div class="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-center text-xs text-slate-300 sm:text-left">
+          Dark mode • No cloud • LAN only
+        </div>
+      </header>
+
+      <main class="grid gap-3 sm:gap-4 md:grid-cols-2">
+        <section class="rounded-2xl border border-white/10 bg-white/[0.05] p-5 shadow-glow backdrop-blur">
+          <h2 class="mb-3 text-lg font-medium">Connect from your phone</h2>
+          <div id="qrPanel" class="flex flex-col items-center gap-3 rounded-xl border border-white/10 bg-black/20 p-4">
+            <img id="qrImage" alt="Connection QR" class="h-36 w-36 rounded-lg bg-white p-2 sm:h-44 sm:w-44" />
+            <p id="connectionUrl" class="break-all text-center text-sm text-slate-300"></p>
+            <p id="localIp" class="text-xs text-slate-400"></p>
+          </div>
+        </section>
+
+        <section class="rounded-2xl border border-white/10 bg-white/[0.05] p-5 shadow-glow backdrop-blur">
+          <div class="mb-3 flex items-center justify-between">
+            <h2 class="flex items-center gap-2 text-lg font-medium">
+              <i data-lucide="smartphone" class="h-4 w-4 text-cyan-300"></i>
+              Devices
+            </h2>
+            <span id="statusPill" class="inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-500/10 px-3 py-1 text-xs text-emerald-300">
+              <span class="h-2 w-2 animate-pulseSoft rounded-full bg-emerald-400"></span>
+              Online
+            </span>
+          </div>
+          <ul id="deviceList" class="space-y-2"></ul>
+        </section>
+
+        <section class="rounded-2xl border border-white/10 bg-white/[0.05] p-5 shadow-glow backdrop-blur md:col-span-2">
+          <div class="grid gap-4 md:grid-cols-[1.2fr_1fr]">
+            <div>
+              <h2 class="mb-3 flex items-center gap-2 text-lg font-medium">
+                <i data-lucide="send" class="h-4 w-4 text-orange-300"></i>
+                Send file
+              </h2>
+              <div id="dropZone" class="group relative flex min-h-44 cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-white/20 bg-white/[0.03] p-4 transition hover:border-orange-300/40 hover:bg-orange-500/5">
+                <input id="fileInput" type="file" multiple class="hidden" />
+                <p class="text-sm text-slate-300">Drag & drop here or click to choose file</p>
+                <p id="selectedFileText" class="mt-2 text-xs text-slate-400">No file selected</p>
+              </div>
+              <div id="previewList" class="mt-3 grid grid-cols-2 gap-2 md:grid-cols-4"></div>
+              <div class="mt-3 grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center">
+                <select id="targetDevice" class="w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-orange-400/50 sm:w-auto"></select>
+                <button id="sendBtn" class="w-full rounded-lg bg-orange-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-orange-400 disabled:cursor-not-allowed disabled:bg-slate-700 sm:w-auto">
+                  Send
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <div class="mb-2 flex items-center justify-between">
+                <h3 class="text-sm font-medium text-slate-200">Current transfer progress</h3>
+                <div class="text-right">
+                  <span id="modeBadge" class="rounded-full border border-slate-400/20 bg-slate-500/10 px-2 py-1 text-[11px] text-slate-300">
+                    Safe
+                  </span>
+                  <p id="chunkIndicator" class="mt-1 text-[11px] text-slate-400">Chunk: 512KB</p>
+                </div>
+              </div>
+              <div id="currentTransferPanel" class="rounded-xl border border-white/10 bg-black/30 p-3">
+                <p id="progressLabel" class="mb-2 text-xs text-slate-400">Idle</p>
+                <div class="h-2 w-full overflow-hidden rounded-full bg-slate-800">
+                  <div id="progressBar" class="h-full w-0 bg-gradient-to-r from-orange-500 to-amber-300 transition-all duration-200"></div>
+                </div>
+                <p id="progressPercent" class="mt-2 text-right text-xs text-slate-300">0%</p>
+                <p id="sourceBytes" class="mt-1 text-xs text-slate-400">Source data: 0 B / 0 B</p>
+              </div>
+              <label class="mt-3 inline-flex cursor-pointer items-center gap-2 text-xs text-slate-300">
+                <input id="autoAcceptToggle" type="checkbox" class="peer sr-only" />
+                <span class="relative h-5 w-9 rounded-full bg-slate-700/90 ring-1 ring-white/10 transition peer-checked:bg-orange-500">
+                  <span class="absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow transition peer-checked:translate-x-4"></span>
+                </span>
+                Auto-accept incoming files (optional)
+              </label>
+              <label class="mt-2 inline-flex cursor-pointer items-center gap-2 text-xs text-slate-300">
+                <input id="askSaveToggle" type="checkbox" class="peer sr-only" />
+                <span class="relative h-5 w-9 rounded-full bg-slate-700/90 ring-1 ring-white/10 transition peer-checked:bg-orange-500">
+                  <span class="absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow transition peer-checked:translate-x-4"></span>
+                </span>
+                Ask save location on accept (desktop)
+              </label>
+              <label class="mt-2 inline-flex cursor-pointer items-center gap-2 text-xs text-slate-300">
+                <input id="turboModeToggle" type="checkbox" class="peer sr-only" />
+                <span class="relative h-5 w-9 rounded-full bg-slate-700/90 ring-1 ring-white/10 transition peer-checked:bg-orange-500">
+                  <span class="absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow transition peer-checked:translate-x-4"></span>
+                </span>
+                Turbo mode (max speed)
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <section class="rounded-2xl border border-white/10 bg-white/[0.05] p-5 shadow-glow backdrop-blur md:col-span-2">
+          <div class="mb-3 flex items-center justify-between">
+            <h2 class="flex items-center gap-2 text-lg font-medium">
+              <i data-lucide="chart-no-axes-column" class="h-4 w-4 text-emerald-300"></i>
+              Transfer queue
+            </h2>
+            <p id="queueStats" class="text-xs text-slate-400">Pending: 0 • Active: 0 • Finished: 0</p>
+          </div>
+          <div id="queueCards" class="space-y-2 md:hidden"></div>
+          <div class="hidden max-h-72 overflow-auto rounded-xl border border-white/10 bg-black/25 md:block">
+            <table class="w-full text-left text-sm">
+              <thead class="sticky top-0 bg-slate-900/90 text-xs uppercase tracking-wide text-slate-400">
+                <tr>
+                  <th class="px-3 py-2">File</th>
+                  <th class="px-3 py-2">Direction</th>
+                  <th class="px-3 py-2">Status</th>
+                  <th class="px-3 py-2">Progress</th>
+                  <th class="px-3 py-2">Speed</th>
+                </tr>
+              </thead>
+              <tbody id="queueBody" class="divide-y divide-white/5"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="rounded-2xl border border-white/10 bg-white/[0.05] p-5 shadow-glow backdrop-blur md:col-span-2">
+          <div class="mb-3 flex items-center justify-between">
+            <h2 class="flex items-center gap-2 text-lg font-medium">
+              <i data-lucide="inbox" class="h-4 w-4 text-orange-300"></i>
+              Received files
+            </h2>
+            <p class="text-xs text-slate-400">Manual download fallback for strict browsers</p>
+          </div>
+          <ul id="receivedList" class="space-y-2"></ul>
+        </section>
+      </main>
+    </div>
+
+    <div id="toastStack" class="pointer-events-none fixed bottom-4 right-4 z-50 flex w-[min(90vw,360px)] flex-col gap-2"></div>
+
+    <div id="incomingModal" class="fixed inset-0 z-[60] hidden items-end justify-center bg-slate-950/70 p-0 sm:items-center sm:p-4">
+      <div class="max-h-[92vh] w-full overflow-auto rounded-t-2xl border border-white/15 bg-slate-900/95 p-4 shadow-glow backdrop-blur sm:max-h-[88vh] sm:max-w-md sm:rounded-2xl">
+        <div class="mb-2 flex items-center justify-between">
+          <h3 class="text-base font-semibold">Incoming file request</h3>
+          <span id="incomingCount" class="text-xs text-slate-400"></span>
+        </div>
+        <div class="mb-2 flex items-center gap-2">
+          <button id="rejectAllIncomingBtn" class="rounded-lg border border-white/15 bg-white/[0.08] px-2 py-1 text-[11px] transition hover:bg-white/[0.12]">Reject all</button>
+          <button id="acceptAllIncomingBtn" class="rounded-lg bg-orange-500 px-2 py-1 text-[11px] font-medium text-white transition hover:bg-orange-400">Accept all</button>
+        </div>
+        <p id="incomingFrom" class="text-sm text-slate-300"></p>
+        <label class="mt-2 inline-flex cursor-pointer items-center gap-2 text-xs text-slate-300">
+          <input id="trustSenderToggle" type="checkbox" class="peer sr-only" />
+          <span class="relative h-5 w-9 rounded-full bg-slate-700/90 ring-1 ring-white/10 transition peer-checked:bg-orange-500 peer-disabled:opacity-50">
+            <span class="absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow transition peer-checked:translate-x-4"></span>
+          </span>
+          Always accept from this device (session)
+        </label>
+        <div class="mt-3 rounded-lg border border-white/10 bg-black/20 p-3">
+          <p id="incomingName" class="text-sm font-medium"></p>
+          <p id="incomingMeta" class="text-xs text-slate-400"></p>
+        </div>
+        <div class="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <button id="rejectIncomingBtn" class="w-full rounded-lg border border-white/15 bg-white/[0.08] px-3 py-2 text-xs transition hover:bg-white/[0.12] sm:w-auto">Reject</button>
+          <button id="acceptIncomingBtn" class="w-full rounded-lg bg-orange-500 px-3 py-2 text-xs font-medium text-white transition hover:bg-orange-400 sm:w-auto">Accept</button>
+        </div>
+      </div>
+    </div>
+    <script src="/static/app.js" defer></script>
+  </body>
+</html>
