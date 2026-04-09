@@ -136,3 +136,23 @@ Cloud hosting (Render/Railway/etc.) is not recommended for strict LAN-only shari
 - [ ] `frontend/app.js`
 - [ ] `README.md`
 - [ ] Start command set to uvicorn (shown above)
+
+## Release Notes Template
+
+Use this template for each release:
+
+```md
+## Release <version>
+
+### Highlights
+- <Main feature or improvement>
+- <Performance or reliability improvement>
+
+### Fixes
+- <Bug fix 1>
+- <Bug fix 2>
+
+### Notes
+- LAN-only mode remains enforced for local sharing.
+- For best experience, run server on local network host.
+```
